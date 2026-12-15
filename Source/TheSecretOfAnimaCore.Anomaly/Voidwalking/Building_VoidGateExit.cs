@@ -7,6 +7,7 @@ namespace tsoa.core.anomaly;
 public class Building_VoidGateExit : Building_VoidGateEndpoint
 {
     protected override string LoadLabelKey => "TSOA_VoidGateLoadReturn";
+    protected override bool CanTransferLoadedContents => gateMode == GateMode.VoidDiveStarted;
 
     public Building_VoidGateExit()
     {

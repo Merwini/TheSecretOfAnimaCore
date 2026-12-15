@@ -18,7 +18,7 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
 
     internal float RitualQuality => ritualQuality;
     internal bool ForceAmbush => forceAmbush;
-    public override bool IsGateOpen => gateMode != GateMode.Closed || tunnelExit != null || DestinationMap != null;
+    public override bool IsGateOpen => gateMode != GateMode.Closed;
     protected override bool CanTransferLoadedContents => base.CanTransferLoadedContents || gateMode == GateMode.VoidTunnelOpen;
     protected override string LoadLabelKey => "TSOA_VoidGateLoadGate";
     public bool ShouldBeLitNow() => IsGateOpen;
