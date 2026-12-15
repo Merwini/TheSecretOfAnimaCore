@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using Verse;
 using ProstheticNoMissingBodyParts;
@@ -14,7 +15,7 @@ public class HarmonyPatches
     {
         Harmony harmony = new Harmony("tsoa.core.pnmbp");
 
-        harmony.PatchAll();
+        harmony.PatchAll(Assembly.GetExecutingAssembly());
     }
 
     [HarmonyPatch(typeof(ProstheticNoMissingBodyPartsMod), "init")]
