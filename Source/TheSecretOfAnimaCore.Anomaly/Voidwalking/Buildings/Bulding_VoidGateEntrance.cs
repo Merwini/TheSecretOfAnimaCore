@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -9,162 +10,95 @@ namespace tsoa.core.anomaly;
 
 public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
 {
-    private WorldObject tunnelExit;
-    public WorldObject TunnelExit => tunnelExit;
-    private List<Pawn> expeditionPawns = new();
+    private WorldObject_VoidTunnelExit tunnelExit;
+    public WorldObject_VoidTunnelExit TunnelExit => tunnelExit;
     // TODO use ritual quality to space out entities emerging from the open gate
     private float ritualQuality;
-    private bool forceAmbush;
 
     internal float RitualQuality => ritualQuality;
-    internal bool ForceAmbush => forceAmbush;
     public override bool IsGateOpen => gateMode != GateMode.Closed;
-    protected override bool CanTransferLoadedContents => base.CanTransferLoadedContents || gateMode == GateMode.VoidTunnelOpen;
     protected override string LoadLabelKey => "TSOA_VoidGateLoadGate";
+    protected override string LoadDescKey => gateMode == GateMode.VoidTunnelOpen ? "TSOA_VoidGateTunnelDesc" : base.LoadDescKey;
     public bool ShouldBeLitNow() => IsGateOpen;
 
     internal bool HasOpenTunnel(WorldObject_VoidTunnelExit exit) => Spawned && gateMode == GateMode.VoidTunnelOpen
         && Map.Parent != null && Map.Tile.Valid && exit != null && exit.Spawned && exit.Entrance == this && exit == tunnelExit
         && exit.Tile.Valid && exit.Tile.Layer == Map.Tile.Layer && exit.Tile.LayerDef.canFormCaravans;
 
-    public void PrepareVoidDive(float ritualQuality)
+    public void PrepareVoidDive(float ritualQuality) =>
+        PrepareGate(GateMode.VoidDivePrepared, ritualQuality, "TSOA_VoidGateDivePrepared");
+
+    public void PrepareVoidTunnel(float ritualQuality) =>
+        PrepareGate(GateMode.VoidTunnelPrepared, ritualQuality, "TSOA_VoidGateTunnelPrepared");
+
+    private void PrepareGate(GateMode mode, float ritualQuality, string messageKey)
     {
         if (IsGateOpen)
             return;
 
+        Map.designationManager.TryRemoveDesignationOn(this, DesignationDefOf.Deconstruct);
         this.ritualQuality = ritualQuality;
+        gateMode = mode;
+        Messages.Message(messageKey.Translate(), this, MessageTypeDefOf.PositiveEvent);
+    }
+
+    protected override string DepartureBlockReason()
+    {
+        switch (gateMode)
+        {
+            case GateMode.VoidDivePrepared:
+                return null;
+            case GateMode.VoidTunnelOpen when HasOpenTunnel(tunnelExit):
+                return null;
+            case GateMode.VoidDiveStarted:
+                return "TSOA_VoidGateExpeditionAway".Translate();
+            case GateMode.VoidTunnelPrepared:
+            case GateMode.VoidTunnelOpen:
+                return "TSOA_VoidGateTunnelExitNotSpawned".Translate();
+            default:
+                return "TSOA_VoidGateClosed".Translate();
+        }
+    }
+
+    protected override bool TryDepart(List<Pawn> pawns, out string reason)
+    {
+        if (gateMode == GateMode.VoidTunnelOpen)
+        {
+            reason = "TSOA_VoidGateTunnelDepartureFailed".Translate();
+            if (VoidGateUtility.HasShuttle(pawns))
+                return false;
+            var voidCaravan = WorldObject_VoidTunnelCaravan.DepartMap(pawns, new VoidTunnelJourney(tunnelExit, true));
+            Messages.Message("MessageFormedCaravan".Translate(voidCaravan.Name).CapitalizeFirst(), voidCaravan, MessageTypeDefOf.TaskCompletion);
+            return true;
+        }
+
+        reason = "TSOA_VoidGateGenerationFailed".Translate();
+        // TODO different void dive maps
+        Map diveMap = PocketMapUtility.GeneratePocketMap(new IntVec3(75, 1, 75), Anomaly_MiscDefOf.TSOA_VoidDive_Test, null, Map);
+        Building_VoidGateExit exit = diveMap.listerThings.AllThings.OfType<Building_VoidGateExit>().FirstOrDefault();
+        if (exit == null)
+        {
+            PocketMapUtility.DestroyPocketMap(diveMap);
+            return false;
+        }
+
+        PartnerGate = exit;
+        exit.PartnerGate = this;
+        gateMode = GateMode.VoidDiveStarted;
+        if (CrossGate(pawns, exit))
+            return true;
+
+        // Something went wrong with CrossGate(), rewind
+        PartnerGate = null;
         gateMode = GateMode.VoidDivePrepared;
-        Messages.Message("TSOA_VoidGateDivePrepared".Translate(), this, MessageTypeDefOf.PositiveEvent);
-    }
-
-    public void PrepareVoidTunnel(float ritualQuality)
-    {
-        if (IsGateOpen)
-            return;
-
-        this.ritualQuality = ritualQuality;
-        gateMode = GateMode.VoidTunnelPrepared;
-        Messages.Message("TSOA_VoidGateTunnelPrepared".Translate(), this, MessageTypeDefOf.PositiveEvent);
-    }
-
-    protected override bool CanBeginLoading(out string blockingReason)
-    {
-        if (!base.CanBeginLoading(out blockingReason))
-            return false;
-
-        if (gateMode == GateMode.Closed)
-        {
-            blockingReason = "TSOA_VoidGateClosed".Translate();
-        }
-        // Can load if VoidDivePrepared
-        else if (gateMode == GateMode.VoidDiveStarted)
-        {
-            blockingReason = "TSOA_VoidGateExpeditionAway".Translate();
-        }
-        else if (gateMode == GateMode.VoidTunnelPrepared
-            || (gateMode == GateMode.VoidTunnelOpen && !HasOpenTunnel(tunnelExit as WorldObject_VoidTunnelExit)))
-        {
-            blockingReason = "TSOA_VoidGateTunnelExitNotSpawned".Translate();
-        }
-
-        return blockingReason == null;
-    }
-
-    protected override bool ValidatePawns(List<Pawn> pawns, out string invalidReason)
-    {
-        invalidReason = null;
-
-        // IsColonistPlayerControlled is false while a pawn is loaded
-        if (!pawns.Any(p => p.IsColonist && p.MentalStateDef == null && (p.HostFaction == null || p.IsSlave) && !p.Downed && !p.Dead))
-        {
-            invalidReason = "TSOA_VoidGateNeedsColonist".Translate();
-        }
-
-        return invalidReason == null;
-    }
-
-    protected override bool TransferContents(out string transferFailureReason)
-    {
-        if (gateMode == GateMode.VoidTunnelOpen)
-        {
-            if (WorldObject_VoidTunnelCaravan.IsOverCapacity(compTransporter.innerContainer))
-            {
-                transferFailureReason = "CaravanImmobilizedByMass".Translate();
-                return false;
-            }
-
-            if (WorldObject_VoidTunnelCaravan.TryDepart(compTransporter.innerContainer, this,
-                tunnelExit as WorldObject_VoidTunnelExit, Faction, outgoing: true))
-            {
-                transferFailureReason = null;
-                return true;
-            }
-
-            transferFailureReason = "TSOA_VoidGateTunnelDepartureFailed".Translate();
-            return false;
-        }
-
-        transferFailureReason = "TSOA_VoidGateGenerationFailed".Translate();
-
-        if (gateMode == GateMode.VoidDivePrepared)
-        {
-            // TODO separate method to generate maps, with more complex logic
-            Map newMap = PocketMapUtility.GeneratePocketMap(new IntVec3(75, 1, 75), Anomaly_MiscDefOf.TSOA_VoidDive_Test, null, Map);
-            PartnerGate = newMap.listerThings.AllThings.OfType<Building_VoidGateExit>().FirstOrDefault();
-            
-            // Safety check so we don't send pawns to a map that failed to generate
-            if (PartnerGate == null || !PartnerGate.InteractionCell.Standable(newMap))
-            {
-                PocketMapUtility.DestroyPocketMap(newMap);
-                newMap = null;
-                PartnerGate = null;
-                // TODO generate a new map
-                return false;
-            }
-            PartnerGate.PartnerGate = this;
-            expeditionPawns = new List<Pawn>(loadingPawns);
-            gateMode = GateMode.VoidDiveStarted;
-            return DropContentsNear(PartnerGate, out transferFailureReason);
-        }
-
+        PocketMapUtility.DestroyPocketMap(diveMap);
         return false;
-    }
-
-    protected override void PostTransferCompleted()
-    {
-        if (gateMode == GateMode.VoidTunnelOpen)
-            return;
-
-        Current.Game.CurrentMap = DestinationMap;
-        CameraJumper.TryJump(PartnerGate);
-    }
-
-    public IEnumerable<Pawn> RequiredReturnPawns()
-    {
-        if (DestinationMap == null)
-            return Enumerable.Empty<Pawn>();
-
-        return expeditionPawns.Where(p => p != null && !p.Dead && !p.Destroyed && p.MapHeld == DestinationMap)
-            .Concat(DestinationMap.mapPawns.AllPawns.Where(p => p.Faction == Faction.OfPlayer || p.IsPrisonerOfColony))
-            .Distinct();
     }
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
-        foreach (Gizmo gizmo in base.GetGizmos())
-            yield return gizmo;
-
-        if (DebugSettings.godMode)
-        {
-            yield return new Command_Toggle
-            {
-                defaultLabel = "DEV: Force void tunnel ambush",
-                defaultDesc = "Guarantee an ambush on new trips in either direction through this gate.",
-                icon = def.uiIcon,
-                isActive = () => forceAmbush,
-                toggleAction = () => forceAmbush = !forceAmbush
-            };
-        }
+        foreach (var g in base.GetGizmos())
+            yield return g;
 
         if (DebugSettings.godMode && !IsGateOpen)
         {
@@ -189,7 +123,6 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
                 defaultLabel = "DEV: Prepare Void Tunnel (100% quality)",
                 action = () => PrepareVoidTunnel(1f)
             };
-            // TODO prepare void tunnel
         }
 
         if (gateMode == GateMode.VoidTunnelPrepared && TunnelExit == null)
@@ -280,7 +213,7 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
 
     private bool TryPlaceTunnelExit(GlobalTargetInfo target)
     {
-        // Check in case something happened to the Entrance while targetting
+        // Check in case something happened to the Entrance while targeting
         if (!Spawned || gateMode != GateMode.VoidTunnelPrepared || TunnelExit != null)
             return true;
 
@@ -303,10 +236,9 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
 
     private void RequestClose()
     {
-        int pawnCount = DestinationMap?.mapPawns.AllPawns.Count ?? 0;
-        if (pawnCount > 0)
+        if (DestinationMap?.mapPawns.AllPawns.Count > 0 || tunnelExit?.HasExpeditions == true)
         {
-            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("TSOA_VoidGateCloseWarning".Translate(pawnCount), CloseGate, destructive: true));
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("TSOA_VoidGateCloseWarning".Translate(), CloseGate, destructive: true));
         }
         else
         {
@@ -316,14 +248,15 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
 
     public void CloseGate()
     {
-        CancelLoading();
+        CancelFormation();
         Map oldMap = DestinationMap;
-        PartnerGate?.CancelLoading();
+        PartnerGate?.CancelFormation();
         PartnerGate = null;
-        expeditionPawns.Clear();
         gateMode = GateMode.Closed;
         if (tunnelExit != null && !tunnelExit.Destroyed)
+        {
             tunnelExit.Destroy();
+        }
         tunnelExit = null;
         ritualQuality = 0f;
         if (oldMap != null)
@@ -342,6 +275,20 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
         base.DeSpawn(mode);
     }
 
+    public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+    {
+        CloseGate();
+        base.Destroy(mode);
+    }
+
+    public override AcceptanceReport DeconstructibleBy(Faction faction)
+    {
+        if (IsGateOpen)
+            return "TSOA_VoidGateCloseBeforeDeconstruct".Translate();
+
+        return base.DeconstructibleBy(faction);
+    }
+
     public override string GetInspectString()
     {
         string status = gateMode switch
@@ -350,7 +297,17 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
             GateMode.VoidTunnelOpen => "TSOA_VoidGateTunnelReady",
             _ => !IsGateOpen ? "TSOA_VoidGateClosed" : DestinationMap == null ? "TSOA_VoidGateDiveReady" : "TSOA_VoidGateExpeditionAway"
         };
-        return base.GetInspectString() + "\n" + status.Translate();
+        StringBuilder sb = new(base.GetInspectString());
+        sb.AppendLineIfNotEmpty();
+        sb.Append(status.Translate());
+
+        if (tunnelExit?.Spawned == true)
+        {
+            sb.AppendLine();
+            sb.Append(tunnelExit.DangerReport);
+        }
+
+        return sb.ToString();;
     }
 
     public override void ExposeData()
@@ -358,13 +315,7 @@ public class Building_VoidGateEntrance : Building_VoidGateEndpoint, IThingGlower
         base.ExposeData();
 
         Scribe_References.Look(ref tunnelExit, "tunnelExit");
-        Scribe_Collections.Look(ref expeditionPawns, "expeditionPawns", LookMode.Reference);
         Scribe_Values.Look(ref gateMode, "gateMode");
         Scribe_Values.Look(ref ritualQuality, "ritualQuality");
-        Scribe_Values.Look(ref forceAmbush, "forceAmbush");
-        if (Scribe.mode == LoadSaveMode.PostLoadInit)
-        {
-            expeditionPawns ??= new();
-        }
     }
 }

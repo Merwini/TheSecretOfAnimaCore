@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <!-- General -->
+	<TSOA_RitualBlockedGateOpen>The void gate is already open.</TSOA_RitualBlockedGateOpen>
+    <TSOA_VoidGateClosed>The void gate is closed.</TSOA_VoidGateClosed>
+    <TSOA_VoidGateLoadGate>Form expedition</TSOA_VoidGateLoadGate>
+
+    <!-- Dive-specific-->
+    <TSOA_VoidGateDivePrepared>The void gate is open, prepared for a Void Dive. Form an expedition at the gate to begin.</TSOA_VoidGateDivePrepared>
+    <TSOA_VoidGateDiveReady>Ready for a Void Dive.</TSOA_VoidGateDiveReady>
+    <TSOA_VoidGateExpeditionAway>An expedition is in the Void. No further colonists or cargo can enter.</TSOA_VoidGateExpeditionAway>
+    <TSOA_VoidGateLoadReturn>Form return expedition</TSOA_VoidGateLoadReturn>
+    <TSOA_VoidGateForm>Form expedition</TSOA_VoidGateForm>
+    <TSOA_VoidGateLoadDesc>Choose the expedition members and supplies. They will pack their inventories, gather at the gate and enter the Void together. Only one expedition can enter during this dive.</TSOA_VoidGateLoadDesc>
+    <TSOA_VoidGateReturnDesc>Choose who will return and what to bring home. Returning closes the gate. Anyone and anything left behind will be lost forever.</TSOA_VoidGateReturnDesc>
+    <TSOA_VoidGateTunnelDesc>Choose the expedition members and supplies. They will pack their inventories and enter the tunnel together. Other expeditions can follow while the tunnel stays open. Bring enough food for everyone, including animals. There is no foraging or grazing in the Void.</TSOA_VoidGateTunnelDesc>
+    <TSOA_VoidGateMembers>Members</TSOA_VoidGateMembers>
+    <TSOA_VoidGateMass>Mass {0} / {1} kg</TSOA_VoidGateMass>
+    <TSOA_VoidGateFood>Food packed {0} nutrition</TSOA_VoidGateFood>
+    <TSOA_VoidGateAlreadyLoading>The expedition is departing.</TSOA_VoidGateAlreadyLoading>
+    <TSOA_VoidGateBlocked>Clear the space in front of the gate.</TSOA_VoidGateBlocked>
+    <TSOA_VoidGateUnavailable>{0} cannot gather at the gate.</TSOA_VoidGateUnavailable>
+    <TSOA_VoidGateGatherFailed>The expedition could not gather at the gate. Form the expedition again.</TSOA_VoidGateGatherFailed>
+    <TSOA_VoidGateSelectCarrier>Select both the carrier and their passenger, or separate them before leaving.</TSOA_VoidGateSelectCarrier>
+    <TSOA_VoidGateNeedsColonist>Select at least one conscious colonist who can lead a caravan.</TSOA_VoidGateNeedsColonist>
+    <TSOA_VoidGateLeaveBehindWarning>Returning home will close the void gate. Anyone left behind will be lost forever.\n\n{0}\n\nReturn without them?</TSOA_VoidGateLeaveBehindWarning>
+    <TSOA_VoidGateEntranceMissing>The entrance gate is no longer available.</TSOA_VoidGateEntranceMissing>
+    <TSOA_VoidGateGenerationFailed>The Void encounter could not be generated with a usable exit. The expedition has not departed.</TSOA_VoidGateGenerationFailed>
+    <TSOA_VoidGateTransferFailed>The expedition could not pass through the gate. Check the arrival area and form the expedition again.</TSOA_VoidGateTransferFailed>
+    <TSOA_VoidGateNoShuttles>Passenger shuttles cannot travel through the Void.</TSOA_VoidGateNoShuttles>
+    <TSOA_VoidGateClose>Close void gate</TSOA_VoidGateClose>
+    <TSOA_VoidGateCloseBeforeDeconstruct>Close the void gate before deconstructing it.</TSOA_VoidGateCloseBeforeDeconstruct>
+    <TSOA_VoidGateCloseBeforeLaunch>Close the void gate before launching the gravship.</TSOA_VoidGateCloseBeforeLaunch>
+    <TSOA_VoidGateCloseDesc>Close the gate and end the expedition. Expedition members and items left inside will be lost forever.</TSOA_VoidGateCloseDesc>
+    <TSOA_VoidGateCloseWarning>There are still expedition members in the Void. Closing the gate will permanently strand everyone inside, including groups in transit or caught in an ambush. All their supplies will be lost. Close the gate anyway?</TSOA_VoidGateCloseWarning>
+
+    <!-- Tunnel-specific-->
+    <TSOA_VoidGateTunnelPrepared>The void gate is open, prepared for a Void Tunnel. Select a location on the world map to place the exit.</TSOA_VoidGateTunnelPrepared>
+    <TSOA_VoidGateTunnelExitNotSpawned>The void gate is prepared to form a tunnel, but no destination has been set.</TSOA_VoidGateTunnelExitNotSpawned>
+    <TSOA_VoidGateSelectTunnelExit>Select tunnel exit</TSOA_VoidGateSelectTunnelExit>
+    <TSOA_VoidGateSelectTunnelExitDesc>Select a destination on the world map. The tile must be passable and border at least one passable tile. The tile and its neighbors must be clear of map markers and travelling groups.</TSOA_VoidGateSelectTunnelExitDesc>
+    <TSOA_VoidGateChooseTunnelExit>Choose this tile for the Void Tunnel exit.</TSOA_VoidGateChooseTunnelExit>
+    <TSOA_VoidGateTunnelInvalidTile>Select a world tile.</TSOA_VoidGateTunnelInvalidTile>
+    <TSOA_VoidGateTunnelImpassable>The tunnel exit must be on a passable tile.</TSOA_VoidGateTunnelImpassable>
+    <TSOA_VoidGateTunnelNoPassableNeighbor>The tunnel exit must border at least one passable tile.</TSOA_VoidGateTunnelNoPassableNeighbor>
+    <TSOA_VoidGateTunnelWorldObjectNearby>The tunnel exit cannot be on or next to a map marker or travelling group.</TSOA_VoidGateTunnelWorldObjectNearby>
+    <TSOA_VoidGateTunnelOpened>The Void Tunnel exit has been established.</TSOA_VoidGateTunnelOpened>
+    <TSOA_VoidGateTunnelReady>Void Tunnel open.</TSOA_VoidGateTunnelReady>
+    <TSOA_VoidGateTunnelTo>Void tunnel to {0}</TSOA_VoidGateTunnelTo>
+    <TSOA_VoidGateTunnelReport>Entering void tunnel to {0}</TSOA_VoidGateTunnelReport>
+    <TSOA_VoidGateEnterTunnelTo>Enter void tunnel to {0}</TSOA_VoidGateEnterTunnelTo>
+    <TSOA_VoidGateTunnelWrongLayer>Place the exit on the same planet layer as the entrance, where caravans can travel.</TSOA_VoidGateTunnelWrongLayer>
+    <TSOA_VoidGateTunnelDepartureFailed>The caravan could not enter the void tunnel. The caravan remains at its starting point.</TSOA_VoidGateTunnelDepartureFailed>
+    <TSOA_VoidGateCaravanTraveling>Traveling through the void tunnel ({0}).</TSOA_VoidGateCaravanTraveling>
+    <TSOA_VoidGateCaravanResting>Resting until morning.</TSOA_VoidGateCaravanResting>
+    <TSOA_VoidGateCaravanWaitingToUnload>Waiting for room to emerge from the void tunnel.</TSOA_VoidGateCaravanWaitingToUnload>
+    <TSOA_VoidGateCaravanEmerged>{0} emerged from the void tunnel.</TSOA_VoidGateCaravanEmerged>
+    <TSOA_VoidGateTurnBack>Turn back</TSOA_VoidGateTurnBack>
+    <TSOA_VoidGateTurnBackDesc>Reverse direction and travel back the way you came.</TSOA_VoidGateTurnBackDesc>
+    <TSOA_VoidGateDanger>Tunnel danger {0}  ·  Maximum ambushes per trip {1}</TSOA_VoidGateDanger>
+    <TSOA_VoidGateUnlimited>unlimited</TSOA_VoidGateUnlimited>
+    <TSOA_VoidGateRoute>To {0}  ·  {1} tiles left\n{2} tiles/day  ·  {3} days of travel left, excluding stops</TSOA_VoidGateRoute>
+    
+    <!-- Ambush -->
+     
+    <TSOA_VoidGateCaravanAmbushLetter>Void tunnel ambush</TSOA_VoidGateCaravanAmbushLetter>
+    <TSOA_VoidGateCaravanAmbushText>{0} has been ambushed by entities in the void tunnel.</TSOA_VoidGateCaravanAmbushText>
+    <TSOA_VoidGateCaravanReform>Reform caravan</TSOA_VoidGateCaravanReform>
+    <TSOA_VoidGateCaravanReformDesc>Reform the caravan, then continue toward the current destination.</TSOA_VoidGateCaravanReformDesc>
+    <TSOA_VoidGateLeaveAmbush>Leaving will destroy this encounter map. Anyone and anything left behind will be lost. Depart now?</TSOA_VoidGateLeaveAmbush>
+    <TSOA_VoidGateCaravanAmbushHostiles>Defeat the active threats before continuing.</TSOA_VoidGateCaravanAmbushHostiles>
+
+</LanguageData>

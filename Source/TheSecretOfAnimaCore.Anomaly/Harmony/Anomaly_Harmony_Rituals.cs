@@ -14,7 +14,7 @@ using HarmonyLib;
 
 namespace tsoa.core.anomaly;
 
-public class Anomaly_HarmonyRituals
+public class Anomaly_Harmony_Rituals
 {
     [HarmonyPatch(typeof(PsychicRitualGizmo))]
     public class PsychicRitualGizmo_GetGizmos_Patch
@@ -42,7 +42,7 @@ public class Anomaly_HarmonyRituals
 
             FieldInfo targetField = AccessTools.Field(__originalMethod.DeclaringType, "target");
 
-            MethodInfo filterMethod = AccessTools.Method(typeof(Anomaly_HarmonyRituals), nameof(RitualTargetFilter));
+            MethodInfo filterMethod = AccessTools.Method(typeof(Anomaly_Harmony_Rituals), nameof(RitualTargetFilter));
 
             MethodInfo orderBy = typeof(Enumerable).GetMethods()
                 .Single(m => m.Name == nameof(Enumerable.OrderBy)

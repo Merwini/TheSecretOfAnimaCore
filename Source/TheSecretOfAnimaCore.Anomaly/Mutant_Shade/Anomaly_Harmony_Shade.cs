@@ -6,7 +6,7 @@ using Verse;
 
 namespace tsoa.core.anomaly;
 
-public class Anomaly_HarmonyShade
+public class Anomaly_Harmony_Shade
 {
     [HarmonyPatch(typeof(SkillRecord), nameof(SkillRecord.Interval))]
     public class SkillRecord_Interval_Patch

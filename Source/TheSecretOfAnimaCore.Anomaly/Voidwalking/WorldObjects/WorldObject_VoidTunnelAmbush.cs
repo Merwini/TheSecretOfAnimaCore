@@ -7,121 +7,87 @@ using Verse;
 
 namespace tsoa.core.anomaly;
 
-public class WorldObject_VoidTunnelAmbush : MapParent
+public class WorldObject_VoidTunnelAmbush : PocketMapParent
 {
-    private WorldObject_VoidTunnelCaravan caravan;
-    private List<Pawn> party;
-    private Map legacyAmbushMap;
+    internal bool Flanked;
+    internal IntVec3 EndOffset;
 
-    private Map EncounterMap => legacyAmbushMap ?? Map;
-
-    internal void TakeOver(WorldObject_VoidTunnelCaravan trip, List<Pawn> passengers, Map legacyMap)
-    {
-        caravan = trip;
-        party = passengers;
-        legacyAmbushMap = legacyMap;
-    }
+    internal VoidTunnelJourney Journey;
+    public override bool UseGenericEnterMapFloatMenuOption => false;
+    public override AcceptanceReport CanBeSettled => false;
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
-        foreach (Gizmo gizmo in base.GetGizmos())
-            yield return gizmo;
+        foreach (var g in base.GetGizmos())
+            yield return g;
 
-        Map map = EncounterMap;
-        if (caravan == null || map == null)
+        if (Journey == null || Map == null)
             yield break;
 
-        // Older encounters are still registered under their original pocket map parent.
-        if (legacyAmbushMap != null)
-        {
-            yield return new Command_Action
-            {
-                defaultLabel = "TSOA_VoidGateCaravanViewAmbush".Translate(),
-                icon = def.ExpandingIconTexture,
-                action = () => CameraJumper.TryJump(new TargetInfo(map.Center, map))
-            };
-        }
+        string reason = GetReformBlockingReason();
 
-        Command_Action reform = new()
-        {
-            defaultLabel = "TSOA_VoidGateCaravanResume".Translate(),
-            defaultDesc = "TSOA_VoidGateCaravanResumeDesc".Translate(),
-            icon = ContentFinder<Texture2D>.Get("UI/Commands/FormCaravan"),
-            action = ReformCaravan
-        };
-        string blockingReason = ReformBlockReason(map);
-        if (blockingReason != null)
-            reform.Disable(blockingReason);
-        yield return reform;
+        yield return ReformCommand(reason);
     }
 
-    private string ReformBlockReason(Map map)
+    private Command_Action ReformCommand(string reason)
     {
-        if (GenHostility.AnyHostileActiveThreatToPlayer(map))
+        Command_Action command = new()
+        {
+            defaultLabel = "TSOA_VoidGateCaravanReform".Translate(),
+            defaultDesc = "TSOA_VoidGateCaravanReformDesc".Translate(),
+            icon = ContentFinder<Texture2D>.Get("UI/Commands/FormCaravan"),
+            action = () => Find.WindowStack.Add(new Dialog_FormVoidExpedition(this))
+        };
+
+        if (reason != null)
+        {
+            command.Disable(reason);
+        }
+
+        return command;
+    }
+
+    internal string GetReformBlockingReason()
+    {
+        if (GenHostility.AnyHostileActiveThreatToPlayer(Map))
             return "TSOA_VoidGateCaravanAmbushHostiles".Translate();
 
-        if (!party.Any(pawn => IsPresentOwner(pawn, map) && !pawn.Downed && !pawn.InMentalState))
+        if (!Map.mapPawns.AllPawnsSpawned.Any(VoidGateUtility.CanLead))
             return "TSOA_VoidGateNeedsColonist".Translate();
 
         return null;
     }
 
-    private bool IsPresentOwner(Pawn pawn, Map map) => pawn != null && !pawn.Destroyed && !pawn.Dead
-        && (pawn.MapHeld == map || caravan.HasPassenger(pawn)) && CaravanUtility.IsOwner(pawn, Faction);
-
-    private void ReformCaravan()
+    internal void Reform(List<Pawn> pawns)
     {
-        Map map = EncounterMap;
-        if (caravan == null || map == null || ReformBlockReason(map) != null)
-            return;
-
-        // Pick up carried pawns before despawning their carriers.
-        foreach (Pawn pawn in party.Where(pawn => pawn != null && !pawn.Destroyed && !pawn.Dead && pawn.MapHeld == map).OrderBy(pawn => pawn.Spawned))
-        {
-            if (caravan.TryBoardAmbushPawn(pawn, map))
-                continue;
-
-            Messages.Message("TSOA_VoidGateCaravanReformFailed".Translate(pawn.LabelShortCap), this, MessageTypeDefOf.RejectInput);
-            return;
-        }
-
-        WorldObject_VoidTunnelCaravan trip = caravan;
-        trip.ResumeFromAmbush();
-        caravan = null;
+        WorldObject_VoidTunnelCaravan voidCaravan = WorldObject_VoidTunnelCaravan.DepartMap(pawns, Journey);
+        Journey = null;
         Destroy();
-        CameraJumper.TryJumpAndSelect(trip);
-        Find.WorldCameraDriver.JumpTo(trip.DrawPos);
+        CameraJumper.TryJumpAndSelect(voidCaravan);
+        Find.WorldCameraDriver.JumpTo(voidCaravan.DrawPos);
     }
 
     public override void TickInterval(int delta)
     {
         base.TickInterval(delta);
-        Map map = EncounterMap;
-        if (caravan == null || map == null || !party.Any(pawn => IsPresentOwner(pawn, map)))
+        if (Spawned
+            && (Journey?.Open != true
+                || !HasMap
+                || !Map.mapPawns.AllPawns.Any(p => !p.Dead && CaravanUtility.IsOwner(p, Faction))))
+        {
             Destroy();
+        }
     }
 
     public override void Destroy()
     {
-        Map map = EncounterMap;
-        if (map != null && Find.Maps.Contains(map))
-        {
-            if (legacyAmbushMap != null)
-                PocketMapUtility.DestroyPocketMap(map);
-            else
-                Current.Game.DeinitAndRemoveMap(map, notifyPlayer: false);
-        }
-
-        caravan?.Destroy();
-        caravan = null;
         base.Destroy();
+        // TODO letter or message, need to check if vanilla already does one
     }
 
     public override void ExposeData()
     {
         base.ExposeData();
-        Scribe_Deep.Look(ref caravan, "caravan");
-        Scribe_Collections.Look(ref party, "party", LookMode.Reference);
-        Scribe_References.Look(ref legacyAmbushMap, "legacyAmbushMap");
+        Scribe_Deep.Look(ref Journey, "journey");
     }
 }

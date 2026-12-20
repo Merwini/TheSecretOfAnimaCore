@@ -17,14 +17,16 @@
     <MapGeneratorDef>
         <defName>TSOA_VoidTunnelAmbush</defName>
         <label>void tunnel ambush</label>
-        <genSteps>
-            <li>TSOA_VoidTunnelAmbushIsland</li>
-        </genSteps>
-        <!-- Older ambush saves still use this generator for a pocket map. -->
+        <isUnderground>true</isUnderground>
+        <roofDef>VoidmetalRoof</roofDef>
+        <disableCallAid>true</disableCallAid>
         <pocketMapProperties>
-            <biome>Labyrinth</biome>
-            <temperature>21</temperature>
+            <biome>MetalHell</biome>
+            <temperature>31</temperature>
         </pocketMapProperties>
+        <genSteps>
+            <li>TSOA_VoidTunnelAmbush</li>
+        </genSteps>
     </MapGeneratorDef>
 
     <GenStepDef>
@@ -38,11 +40,12 @@
     </GenStepDef>
 
     <GenStepDef>
-        <defName>TSOA_VoidTunnelAmbushIsland</defName>
-        <order>200</order>
-        <genStep Class="tsoa.core.anomaly.GenStep_VoidDiveTest">
-            <voidTerrain>TSOA_VoidTerrain</voidTerrain>
-            <islandTerrain>Gravel</islandTerrain>
+        <defName>TSOA_VoidTunnelAmbush</defName>
+        <order>10</order>
+        <genStep Class="tsoa.core.anomaly.GenStep_VoidTunnelAmbush">
+            <!-- Target clear width in cells, sampled once per tunnel. -->
+            <clearWidth>15~47</clearWidth>
         </genStep>
     </GenStepDef>
+
 </Defs>

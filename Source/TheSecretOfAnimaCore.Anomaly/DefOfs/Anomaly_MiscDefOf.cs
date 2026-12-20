@@ -16,6 +16,8 @@ public class Anomaly_MiscDefOf
 
     public static PsychicRitualDef_FlowerPower TSOA_FlowerPowerRitual;
 
+    public static PsychicRitualRoleDef TSOA_VoidGateChanter;
+
     [MayRequireIdeology]
     public static MemeDef Blindsight;
 

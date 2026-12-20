@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -10,17 +12,42 @@ public class WorldObject_VoidTunnelExit : WorldObject
     private Building_VoidGateEntrance entrance;
     public Building_VoidGateEntrance Entrance { get => entrance; set => entrance = value; }
 
+    public float DaysOpen => (GenTicks.TicksGame - creationGameTicks) / (float)GenDate.TicksPerDay;
+    public float Danger => CalculateDanger(entrance.RitualQuality, DaysOpen);
+    internal static float CalculateDanger(float quality, float days) => (1f - Mathf.Clamp01(quality)) * 2.5f + days * 0.25f;
+    public int DangerTier => Mathf.Clamp(Mathf.FloorToInt(Danger), 0, 5);
+    public string DangerReport => "TSOA_VoidGateDanger".Translate(Danger.ToString("0.00"), DangerTier == 5 ? "TSOA_VoidGateUnlimited".Translate().ToString() : DangerTier.ToString());
+
+    private IEnumerable<WorldObject> Expeditions => Find.WorldObjects.AllWorldObjects.Where(o =>
+        (o is WorldObject_VoidTunnelCaravan voidCaravan && voidCaravan.Journey?.tunnel == this) 
+        || (o is WorldObject_VoidTunnelAmbush site && site.Journey?.tunnel == this));
+
+    internal bool HasExpeditions => Expeditions.Any();
+
+    public override void Destroy()
+    {
+        foreach (WorldObject expedition in Expeditions.ToList())
+        {
+            if (expedition is WorldObject_VoidTunnelCaravan caravan)
+            {
+                caravan.LoseExpedition();
+            }
+            else
+            {
+                expedition.Destroy();
+            }
+        }
+        base.Destroy();
+    }
+
+    public override string GetInspectString() => entrance == null ? base.GetInspectString() : DangerReport;
+
     public void SendCaravan(Caravan caravan)
     {
         if (caravan.Tile != Tile || !CaravanArrivalAction_EnterVoidTunnel.CanEnter(caravan, this))
             return;
 
-        if (WorldObject_VoidTunnelCaravan.TryDepart(caravan.GetDirectlyHeldThings(), entrance, this,
-            caravan.Faction, outgoing: false, caravanName: caravan.Name))
-        {
-            caravan.Destroy();
-        }
-        else
+        if (!WorldObject_VoidTunnelCaravan.EnterTunnel(caravan, this))
         {
             Messages.Message("TSOA_VoidGateTunnelDepartureFailed".Translate(), caravan, MessageTypeDefOf.RejectInput);
         }
@@ -47,55 +74,5 @@ public class WorldObject_VoidTunnelExit : WorldObject
     {
         base.ExposeData();
         Scribe_References.Look(ref entrance, "entrance");
-    }
-}
-
-public class CaravanArrivalAction_EnterVoidTunnel : CaravanArrivalAction
-{
-    private WorldObject_VoidTunnelExit tunnelExit;
-
-    private string ColonyName => tunnelExit?.Entrance?.Map?.Parent?.Label ?? tunnelExit?.Label ?? string.Empty;
-
-    public override string Label => "TSOA_VoidGateTunnelTo".Translate(ColonyName);
-    public override string ReportString => "TSOA_VoidGateTunnelReport".Translate(ColonyName);
-
-    public CaravanArrivalAction_EnterVoidTunnel()
-    {
-    }
-
-    public CaravanArrivalAction_EnterVoidTunnel(WorldObject_VoidTunnelExit tunnelExit)
-    {
-        this.tunnelExit = tunnelExit;
-    }
-
-    public override FloatMenuAcceptanceReport StillValid(Caravan caravan, PlanetTile destinationTile)
-    {
-        FloatMenuAcceptanceReport report = base.StillValid(caravan, destinationTile);
-        if (!report)
-            return report;
-
-        if (tunnelExit == null || tunnelExit.Tile != destinationTile)
-            return false;
-
-        return CanEnter(caravan, tunnelExit);
-    }
-
-    public override void Arrived(Caravan caravan) => tunnelExit?.SendCaravan(caravan);
-
-    public override void ExposeData()
-    {
-        base.ExposeData();
-        Scribe_References.Look(ref tunnelExit, "tunnelExit");
-    }
-
-    public static FloatMenuAcceptanceReport CanEnter(Caravan caravan, WorldObject_VoidTunnelExit tunnelExit)
-    {
-        if (tunnelExit?.Entrance?.HasOpenTunnel(tunnelExit) != true)
-            return FloatMenuAcceptanceReport.WithFailReason("TSOA_VoidGateEntranceMissing".Translate());
-
-        if (caravan.ImmobilizedByMass)
-            return FloatMenuAcceptanceReport.WithFailReason("CaravanImmobilizedByMass".Translate());
-
-        return true;
     }
 }

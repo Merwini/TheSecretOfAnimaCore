@@ -26,7 +26,17 @@
         <expandMore>true</expandMore>
         <canHaveMap>false</canHaveMap>
         <validLaunchTarget>false</validLaunchTarget>
-        <allowCaravanIncidentsWhichGenerateMap>false</allowCaravanIncidentsWhichGenerateMap>
+        <!-- No Caravan incident tag. Do not block incidents for surface caravans sharing this tile. -->
+        <allowCaravanIncidentsWhichGenerateMap>true</allowCaravanIncidentsWhichGenerateMap>
+        <neverMultiSelect>true</neverMultiSelect>
+        <inspectorTabs>
+            <li>WITab_Caravan_Health</li>
+            <li>WITab_Caravan_Needs</li>
+            <li>WITab_Caravan_Gear</li>
+            <li>WITab_Caravan_Social</li>
+            <li>WITab_Caravan_Items</li>
+            <li>WITab_Caravan_Feeding</li>
+        </inspectorTabs>
     </WorldObjectDef>
 
     <WorldObjectDef ParentName="StaticWorldObjectBase">
