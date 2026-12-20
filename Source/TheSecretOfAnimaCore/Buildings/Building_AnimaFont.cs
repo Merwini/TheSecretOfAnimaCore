@@ -89,9 +89,9 @@ public class Building_AnimaFont : Building, IVirtualThingHolder
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
-        foreach (Gizmo gizmo in base.GetGizmos())
+        foreach (var g in base.GetGizmos())
         {
-            yield return gizmo;
+            yield return g;
         }
 
         if (!loadNow && !hasBegun && SapRoomLeft > 0)
