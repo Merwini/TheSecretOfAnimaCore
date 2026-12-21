@@ -58,8 +58,11 @@
     <TSOA_VoidGateCaravanEmerged>{0} emerged from the void tunnel.</TSOA_VoidGateCaravanEmerged>
     <TSOA_VoidGateTurnBack>Turn back</TSOA_VoidGateTurnBack>
     <TSOA_VoidGateTurnBackDesc>Reverse direction and travel back the way you came.</TSOA_VoidGateTurnBackDesc>
-    <TSOA_VoidGateDanger>Tunnel danger {0}  ·  Maximum ambushes per trip {1}</TSOA_VoidGateDanger>
-    <TSOA_VoidGateUnlimited>unlimited</TSOA_VoidGateUnlimited>
+    <TSOA_VoidGateDanger>Tunnel danger {0}</TSOA_VoidGateDanger>
+    <TSOA_VoidGateDangerSafe>SAFE</TSOA_VoidGateDangerSafe>
+    <TSOA_VoidGateDangerLow>LOW</TSOA_VoidGateDangerLow>
+    <TSOA_VoidGateDangerMedium>MEDIUM</TSOA_VoidGateDangerMedium>
+    <TSOA_VoidGateDangerHigh>HIGH</TSOA_VoidGateDangerHigh>
     <TSOA_VoidGateRoute>To {0}  ·  {1} tiles left\n{2} tiles/day  ·  {3} days of travel left, excluding stops</TSOA_VoidGateRoute>
     
     <!-- Ambush -->

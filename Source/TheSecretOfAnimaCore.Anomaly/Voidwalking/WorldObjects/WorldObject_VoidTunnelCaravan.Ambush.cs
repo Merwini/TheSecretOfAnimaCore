@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -16,28 +15,17 @@ public partial class WorldObject_VoidTunnelCaravan
     private const int AmbushCheckInterval = 250;
     private const float FlankedPointsFactor = 0.8f;
     private const int MapSize = 75;
-    private const int AmbushCooldown = GenDate.TicksPerHour * 2; // 2 hours grace period after an ambush before another can occur
-    private static readonly float[] MeanDaysBetweenAmbushes = { float.PositiveInfinity, 3f, 2f, 1f, 0.5f, 0.25f };
     private bool ambushQueued;
-
-    internal static bool CanAmbush(int tier, int experienced) => tier >= 5 || experienced < tier;
 
     private void CheckIfAmbush(int delta)
     {
-        if (journey.ambushGracePeriodTicks > 0)
-        {
-            journey.ambushGracePeriodTicks = Math.Max(0, journey.ambushGracePeriodTicks - delta);
-            return;
-        }
         if (!this.IsHashIntervalTick(AmbushCheckInterval, delta))
             return;
 
-        int dangerTier = journey.tunnel.DangerTier;
-        if (!CanAmbush(dangerTier, journey.ambushesExperienced)
-            || !Rand.MTBEventOccurs(MeanDaysBetweenAmbushes[dangerTier], GenDate.TicksPerDay, AmbushCheckInterval))
-            return;
-
-        QueueAmbush();
+        if (Rand.MTBEventOccurs(journey.tunnel.Danger.mtbDays, GenDate.TicksPerDay, AmbushCheckInterval))
+        {
+            QueueAmbush();
+        }
     }
 
     private void QueueAmbush()
@@ -55,13 +43,12 @@ public partial class WorldObject_VoidTunnelCaravan
         if (!Spawned || !journey.Open || !PawnsListForReading.Any(IsOwner))
             return;
 
-        journey.ambushGracePeriodTicks = GenDate.TicksPerHour;
         PlanetTile tile = FindAmbushTile();
 
         if (!tile.Valid)
             return;
 
-        float points = StorytellerUtility.DefaultThreatPointsNow(this);
+        float points = StorytellerUtility.DefaultThreatPointsNow(this) * journey.tunnel.Danger.threatFactor;
         bool flanked = Rand.Bool;
         var groups = EligibleAmbushGroups(tile, flanked ? points * FlankedPointsFactor / 2f : points);
         if (flanked && groups.Count == 0)
@@ -94,8 +81,6 @@ public partial class WorldObject_VoidTunnelCaravan
             site.Journey = journey;
             int index = 0;
             CaravanEnterMapUtility.Enter(this, map, _ => cells[index++], CaravanDropInventoryMode.DoNotDrop, draftColonists: true);
-            journey.ambushesExperienced++;
-            journey.ambushGracePeriodTicks = AmbushCooldown;
 
             CameraJumper.TryJump(new TargetInfo(caravanSpot, map));
             Find.LetterStack.ReceiveLetter("TSOA_VoidGateCaravanAmbushLetter".Translate(), "TSOA_VoidGateCaravanAmbushText".Translate(Label), LetterDefOf.ThreatBig, new LookTargets(caravanSpot, map));

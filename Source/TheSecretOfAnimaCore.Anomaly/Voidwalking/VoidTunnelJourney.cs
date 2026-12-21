@@ -13,8 +13,6 @@ public class VoidTunnelJourney : IExposable
     public PlanetTile exitTile;
     public bool towardExit;
     public double position;
-    public int ambushesExperienced;
-    public int ambushGracePeriodTicks;
     public string caravanName;
 
     private float distance;
@@ -65,8 +63,6 @@ public class VoidTunnelJourney : IExposable
         Scribe_Values.Look(ref exitTile, "exitTile", PlanetTile.Invalid);
         Scribe_Values.Look(ref towardExit, "towardExit");
         Scribe_Values.Look(ref position, "position");
-        Scribe_Values.Look(ref ambushesExperienced, "ambushesExperienced");
-        Scribe_Values.Look(ref ambushGracePeriodTicks, "cooldownTicks");
         Scribe_Values.Look(ref caravanName, "caravanName");
     }
 }
