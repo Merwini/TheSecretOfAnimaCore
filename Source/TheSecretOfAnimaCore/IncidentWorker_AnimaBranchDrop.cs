@@ -1,9 +1,6 @@
 ﻿using RimWorld;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 using Verse;
 
@@ -50,44 +47,42 @@ public class IncidentWorker_AnimaBranchDrop : IncidentWorker
             return false;
 
         int count = RandomCountToDrop;
-        List<IntVec3> spawnedPositions = SpawnBranchesNearTree(animaTree, map, count);
+        List<IntVec3> dropCells = GenRadial.RadialCellsAround(animaTree.Position, MaxDropDistance, useCenter: false)
+            .InRandomOrder()
+            .Where(cell => CanDropBranchAt(cell, map))
+            .Take(count)
+            .ToList();
 
-        if (spawnedPositions.NullOrEmpty())
+        if (dropCells.Count == 0)
             return false;
 
-        Messages.Message(
-        "TSOA_MessageAnimaBranchDrop".Translate(),
-        new TargetInfo(spawnedPositions[0], map),
-        MessageTypeDefOf.NeutralEvent);
+        ThingDef branchDef = ThingDef.Named("TSOA_AnimaBranch");
+        Thing firstBranch = null;
+        foreach (IntVec3 cell in dropCells)
+        {
+            Thing branch = GenSpawn.Spawn(branchDef, cell, map);
+            if (branch == null)
+                continue;
 
+            firstBranch ??= branch;
+            SpawnDustPuff(cell, map);
+        }
+
+        if (firstBranch == null)
+            return false;
+
+        Messages.Message("TSOA_MessageAnimaBranchDrop".Translate(), new TargetInfo(firstBranch.Position, map), MessageTypeDefOf.NeutralEvent);
         return true;
     }
 
-    private List<IntVec3> SpawnBranchesNearTree(Thing tree, Map map, int count)
+    private static bool CanDropBranchAt(IntVec3 cell, Map map)
     {
-        List<IntVec3> positions = new List<IntVec3>();
-
-        for (int i = 0; i < count; i++)
-        {
-            if (TryFindNearbyCell(tree.Position, map, MaxDropDistance, out IntVec3 pos))
-            {
-                Thing branch = ThingMaker.MakeThing(ThingDef.Named("TSOA_AnimaBranch"));
-                GenPlace.TryPlaceThing(branch, pos, map, ThingPlaceMode.Near);
-                positions.Add(pos);
-            }
-        }
-
-        return positions;
+        return cell.InBounds(map) && cell.Walkable(map) && cell.GetThingList(map).All(thing => thing is Plant && thing.def.plant is { IsTree: false });
     }
 
-    private bool TryFindNearbyCell(IntVec3 tree, Map map, int radius, out IntVec3 result)
+    private static void SpawnDustPuff(IntVec3 cell, Map map)
     {
-        return CellFinder.TryFindRandomCellNear(
-            tree,
-            map,
-            radius,
-            cell => cell.InBounds(map) && cell.Walkable(map),
-            out result);
+        FleckMaker.ThrowDustPuff(cell.ToVector3Shifted(), map, 1f);
     }
 
     // large maps can spawn a second tree, don't want to just do First and then have it always be the one far from the player

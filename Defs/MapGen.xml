@@ -21,13 +21,6 @@
 	</GenStepDef>
 
 	<GenStepDef>
-		<defName>TSOA_AnomalyAmbush</defName>
-		<linkWithSite>TSOA_AnomalyAmbush</linkWithSite>
-		<order>1602</order>
-		<genStep Class="tsoa.core.GenStep_AnomalyAmbush" />
-	</GenStepDef>
-	
-	<GenStepDef>
 		<defName>TSOA_SleepingMechanoidsHidden</defName>
 		<linkWithSite>TSOA_SleepingMechanoidsHidden</linkWithSite>
 		<order>1602</order>
@@ -45,23 +38,6 @@
 		<gravShipsCanLandOn>false</gravShipsCanLandOn>
 		<tags>
 			<li>SilentGrove</li>
-		</tags>
-	</SitePartDef>
-
-	<SitePartDef MayRequire="Ludeon.Rimworld.Anomaly">
-		<defName>TSOA_AnomalyAmbush</defName>
-		<label>anomaly ambush</label>
-		<description>a group of hidden entities</description>
-		<workerClass>tsoa.core.SitePartWorker_AnomalyAmbush</workerClass>
-		<siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
-		<expandingIconTexture>World/WorldObjects/Expanding/Sites/SleepingPawns</expandingIconTexture>
-		<arrivedLetter>Something doesn't feel right here.</arrivedLetter>
-		<arrivedLetterDef>NegativeEvent</arrivedLetterDef>
-		<wantsThreatPoints>true</wantsThreatPoints>
-		<minThreatPoints>400</minThreatPoints>
-		<defaultHidden>true</defaultHidden>
-		<tags>
-			<li>AnomalyAmbush</li>
 		</tags>
 	</SitePartDef>
 
