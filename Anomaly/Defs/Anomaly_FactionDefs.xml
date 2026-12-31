@@ -1,0 +1,89 @@
+<Defs>
+
+    <FactionDef ParentName="PlayerFactionBase">
+        <defName>TSOA_VoidColony</defName>
+        <label>Void Disciples</label>
+        <description>A colony of disciples exiled from a larger void cult, to test their worthiness.</description>
+        <isPlayer>true</isPlayer>
+        <basicMemberKind>Disciple</basicMemberKind>
+        <pawnSingular>disciple</pawnSingular>
+        <pawnsPlural>disciples</pawnsPlural>
+        <basicMemberKind>TSOA_VoidColonist</basicMemberKind>
+        <techLevel>Medieval</techLevel>
+        <factionNameMaker>NamerFactionOutlander</factionNameMaker>
+        <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
+        <allowedCultures>
+            <li>Corunan</li>
+            <li>Rustican</li>
+            <li>Kriminul</li>
+        </allowedCultures>
+        <factionIconPath>World/WorldObjects/Expanding/Town</factionIconPath>
+        <backstoryFilters>
+        <li>
+            <categories>
+                <li>Tribal</li>
+                <li>Offworld</li>
+            </categories>
+        </li>
+        </backstoryFilters>
+        <startingResearchTags>
+            <li>TribalStart</li>
+            <li>TSOA_VoidStart</li>
+        </startingResearchTags>
+        <startingTechprintsResearchTags>
+            <li>TribalStart</li>
+            <li>TribalStartTechprints</li>
+        </startingTechprintsResearchTags>
+        <apparelStuffFilter>
+            <thingDefs>
+            <li>Cloth</li>
+            <li>Steel</li>
+            <li>Bioferrite</li>
+            </thingDefs>
+        </apparelStuffFilter>
+    </FactionDef>
+
+    <FactionDef ParentName="FactionBase" Name="TSOA_VoidFactionBase" Abstract="True">
+        <categoryTag>TSOA_VoidFactionTag</categoryTag>
+        <maxConfigurableAtWorldCreation>9999</maxConfigurableAtWorldCreation>
+        <techLevel>Medieval</techLevel>
+        <factionNameMaker>NamerFactionOutlander</factionNameMaker>
+        <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
+        <allowedCultures>
+            <li>Corunan</li>
+            <li>Rustican</li>
+            <li>Kriminul</li>
+        </allowedCultures>
+        <factionIconPath>World/WorldObjects/Expanding/Town</factionIconPath>
+        <backstoryFilters>
+        <li>
+            <categories>
+                <li>Tribal</li>
+                <li>Offworld</li>
+            </categories>
+        </li>
+        </backstoryFilters>
+        <apparelStuffFilter>
+            <thingDefs>
+            <li>Cloth</li>
+            <li>Steel</li>
+            <li>Bioferrite</li>
+            </thingDefs>
+        </apparelStuffFilter>
+    </FactionDef>
+
+    <FactionDef ParentName="TSOA_VoidFactionBase">
+        <defName>TSOA_VoidRough</defName>
+        <label>void disciples</label>
+        <naturalEnemy>true</naturalEnemy>
+        <configurationListOrderPriority>100</configurationListOrderPriority>
+    </FactionDef>
+
+    <FactionDef ParentName="TSOA_VoidFactionBase">
+        <defName>TSOA_VoidSavage</defName>
+        <label>void fanatics</label>
+        <permanentEnemy>true</permanentEnemy>
+        <configurationListOrderPriority>110</configurationListOrderPriority>
+    </FactionDef>
+
+</Defs>

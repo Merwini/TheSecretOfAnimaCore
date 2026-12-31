@@ -1,0 +1,23 @@
+<Defs>
+
+    <PawnKindDef ParentName="BasePlayerPawnKind">
+        <defName>TSOA_VoidColonist</defName>
+        <label>disciple</label>
+        <race>Human</race>
+        <defaultFactionDef>TSOA_VoidColony</defaultFactionDef>
+        <chemicalAddictionChance>0.05</chemicalAddictionChance>
+        <apparelTags>
+            <li>IndustrialBasic</li>
+        </apparelTags>
+        <apparelMoney>200~200</apparelMoney>
+        <backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
+        <techHediffsMoney>50~800</techHediffsMoney>
+        <techHediffsTags>
+            <li>Poor</li>
+            <li>Simple</li>
+        </techHediffsTags>
+        <techHediffsChance>0.03</techHediffsChance>
+        <initialResistanceRange>13~21</initialResistanceRange>
+    </PawnKindDef>
+
+</Defs>

@@ -29,15 +29,11 @@ public class SignalAction_AnomalyAmbush : SignalAction_Ambush
                 result.Add(horaxCult);
             }
 
-            // TODO I haven't actually made this mod yet, make sure I end up using this packageId and defName
-            if (ModLister.GetActiveModWithIdentifier("tsoa.factions") != null)
+            List<Faction> voidDisciples = Find.FactionManager.AllFactions.Where(f => f.def.categoryTag == "TSOA_VoidFactionTag" && f.HostileTo(Faction.OfPlayer)).ToList();
+            if (!voidDisciples.NullOrEmpty())
             {
-                List<Faction> voidDisciples = Find.FactionManager.AllFactions.Where(f => f.def.categoryTag == "TSOA_VoidFactionTag").ToList();
-                if (!voidDisciples.NullOrEmpty())
-                {
-                    voidDisciples.Shuffle(); // in case of multiple
-                    result.Add(voidDisciples[0]);
-                }
+                voidDisciples.Shuffle(); // in case of multiple
+                result.Add(voidDisciples[0]);
             }
 
             return result;
