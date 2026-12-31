@@ -30,14 +30,14 @@
         <description>Energize the void gate, to prepare it to open a portal to a distant location, by stabilizing a passage through the void.</description>
         <researchPrerequisite>TSOA_VoidTwo</researchPrerequisite>
 		<hoursUntilOutcome>1</hoursUntilOutcome>
-		<castableOnPocketMaps>true</castableOnPocketMaps>
+		<castableOnPocketMaps>false</castableOnPocketMaps>
         <requiredOffering>
 			<filter>
 				<thingDefs>
-					<li>Bioferrite</li>
+					<li>Shard</li>
 				</thingDefs>
 			</filter>
-			<count>100</count>
+			<count>1</count>
 		</requiredOffering>
         <cooldownHours>120</cooldownHours>
         <ritualFocuses>

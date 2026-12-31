@@ -20,7 +20,7 @@ public class HarmonyPatches
     {
         Harmony harmony = new Harmony("tsoa.core");
 
-        harmony.PatchAll();
+        harmony.PatchAll(Assembly.GetExecutingAssembly());
     }
 
     [HarmonyPatch(typeof(MeditationUtility))]
